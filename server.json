@@ -3,7 +3,7 @@
   "name": "com.nokyccryptoswap/swap",
   "title": "NoKycCryptoSwap — No-KYC Crypto Swap & 0.40% Solana DEX",
   "description": "Zero-key non-custodial crypto swap MCP: 920+ No-KYC coins, 0.40% Solana DEX & EVM-SOL bridge.",
-  "websiteUrl": "https://nokyccryptoswap.com/developers.html",
+  "websiteUrl": "https://nokyccryptoswap.com/developers",
   "version": "1.0.0",
   "remotes": [
     {
