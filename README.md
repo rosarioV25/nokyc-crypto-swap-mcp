@@ -55,7 +55,7 @@ Connect any MCP-compatible AI agent (**Claude Desktop**, **Cursor**, **VS Code**
 | `build_bridge_tx` | Yes | Build an unsigned fast (~30s) bidirectional EVM ↔ Solana cross-chain bridge transaction (0.40% fee) |
 | `check_swap_status` | Yes | Poll real-time confirmation & payout hash for any No-KYC cross-chain swap order |
 
-Also exposes MCP **Prompts** (`compare_wallet_fees`, `plan_nokyc_swap`) and **Resources** (`nokyc://supported-chains`, `nokyc://fee-schedule`).
+Also exposes MCP **Prompts** (`no_kyc_cross_chain_swap`, `cheapest_solana_dex_swap`, `evm_solana_fast_bridge`, `check_order_status`) and **Resources** (`nokyc://fees`, `nokyc://bridge-chains`, `nokyc://endpoints`).
 
 ---
 
