@@ -1,7 +1,9 @@
 # NoKycCryptoSwap — Zero-Key Crypto Swap REST API & Remote MCP Server
 
+[![API & MCP Live Health](https://github.com/rosarioV25/nokyc-crypto-swap-mcp/actions/workflows/health.yml/badge.svg)](https://github.com/rosarioV25/nokyc-crypto-swap-mcp/actions/workflows/health.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nokyccryptoswap%2Fswap-10b981?style=flat-square)](https://registry.modelcontextprotocol.io/v0.1/servers?search=nokyccryptoswap)
 [![Glama MCP Score](https://glama.ai/mcp/connectors/com.nokyccryptoswap.mcp/no-kyc-crypto-swap-no-kyc-crypto-swap-and-040-solana-dex/badges/score.svg)](https://glama.ai/mcp/connectors/com.nokyccryptoswap.mcp/no-kyc-crypto-swap-no-kyc-crypto-swap-and-040-solana-dex)
+[![MCP Spec](https://img.shields.io/badge/MCP-2025--06--18-38bdf8?style=flat-square)](https://nokyccryptoswap.com/.well-known/mcp/server-card.json)
 [![Zero API Key](https://img.shields.io/badge/Auth-Zero%20API%20Key-8b5cf6?style=flat-square)](https://nokyccryptoswap.com/developers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
@@ -11,19 +13,24 @@
 > - **~30-Second Bidirectional EVM ↔ Solana Fast Bridge** (0.40% fee) across Base, Arbitrum, Ethereum, BSC, Polygon, Optimism, Avalanche, and Solana.
 > - **100% Non-Custodial**: Never touches private keys — returns unsigned transactions (`VersionedTransaction` / EVM calldata) or one-time deposit addresses.
 
+### 1-Click MCP Install
+
+[![Install in Cursor](https://img.shields.io/badge/Cursor-1--Click%20Install%20MCP-10b981?style=for-the-badge)](cursor://anysphere.cursor-deeplink/mcp/install?name=nokyc-crypto-swap&config=eyJ1cmwiOiJodHRwczovL21jcC5ub2t5Y2NyeXB0b3N3YXAuY29tL21jcCJ9)
+[![Install in VS Code](https://img.shields.io/badge/VS%20Code-1--Click%20Install%20MCP-38bdf8?style=for-the-badge)](vscode:mcp/install?%7B%22name%22%3A%22nokyc-crypto-swap%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.nokyccryptoswap.com%2Fmcp%22%7D)
+
 - **Web Swapper:** [https://nokyccryptoswap.com](https://nokyccryptoswap.com/)
-- **Telegram Mini App & Inline Bot:** [@NoKycCryptoSwapBot](https://t.me/NoKycCryptoSwapBot) *(supports Inline Mode in any chat: `@NoKycCryptoSwapBot 0.05 btc sol`)*
-- **Developer Docs & Free Embed Widget:** [https://nokyccryptoswap.com/developers](https://nokyccryptoswap.com/developers)
+- **Telegram Mini App & Inline Bot:** [@NoKycCryptoSwapBot](https://t.me/NoKycCryptoSwapBot) *(supports Inline Mode in any chat: `@NoKycCryptoSwapBot 0.05 btc sol`, `/fees`, `/min`, `/price`, `/status`)*
+- **Developer Docs & Interactive Widget Builder:** [https://nokyccryptoswap.com/developers](https://nokyccryptoswap.com/developers)
 - **Remote MCP Endpoint:** `https://mcp.nokyccryptoswap.com/mcp`
 - **MCP Server Card:** [/.well-known/mcp/server-card.json](https://nokyccryptoswap.com/.well-known/mcp/server-card.json)
 - **Public REST API:** `https://api.nokyccryptoswap.com`
-- **OpenAPI 3.1 Spec:** [openapi.json](https://nokyccryptoswap.com/openapi.json) | **LLM Context:** [llms.txt](https://nokyccryptoswap.com/llms.txt)
+- **OpenAPI 3.1 Spec:** [openapi.json](https://nokyccryptoswap.com/openapi.json) | **LLM Context:** [llms.txt](https://nokyccryptoswap.com/llms.txt) | [llms-full.txt](https://nokyccryptoswap.com/llms-full.txt)
 
 ---
 
 ## Quick Start: Remote MCP Server (Zero Install, Zero Key)
 
-Connect any MCP-compatible AI agent (**Claude Desktop**, **Cursor**, **Windsurf**, **OpenAI Agents SDK**, **LangChain**, **CrewAI**) directly over Streamable HTTP (JSON-RPC 2.0 single & batch requests supported):
+Connect any MCP-compatible AI agent (**Claude Desktop**, **Cursor**, **VS Code**, **Windsurf**, **OpenAI Agents SDK**, **LangChain**, **CrewAI**) over Streamable HTTP (`2025-06-18` / `2025-03-26` / `2024-11-05`, `Mcp-Session-Id`, tool annotations, `outputSchema`, `structuredContent`, prompts & resources):
 
 ```json
 {
@@ -36,31 +43,36 @@ Connect any MCP-compatible AI agent (**Claude Desktop**, **Cursor**, **Windsurf*
 }
 ```
 
-### Available MCP Tools (6)
+### Available MCP Tools (7)
 
-| Tool | Description |
-| --- | --- |
-| `search_tokens` | Search 920+ cross-chain coins or **any Solana SPL / Pump.fun mint CA** with live USD prices |
-| `get_swap_quote` | Live quote across Solana DEX (0.40%), EVM ↔ SOL Bridge (0.40%), or 740+ No-KYC cross-chain pairs |
-| `create_nokyc_swap` | Create an instant non-custodial cross-chain No-KYC swap order returning a one-time deposit address (supports optional `extraId` / `refundAddress`) |
-| `build_solana_swap_tx` | Build an unsigned base64 Solana `VersionedTransaction` (0.40% fee) ready for local signing |
-| `build_bridge_tx` | Build an unsigned fast (~30s) bidirectional EVM ↔ Solana cross-chain bridge transaction (0.40% fee) |
-| `check_swap_status` | Poll real-time confirmation & payout hash for any No-KYC cross-chain swap order |
+| Tool | Read-Only | Description |
+| --- | --- | --- |
+| `search_tokens` | Yes | Search 920+ cross-chain coins or **any Solana SPL / Pump.fun mint CA** with live USD prices |
+| `get_min_amount` | Yes | Check live minimum swap amount & destination memo/tag (`extraId`) requirement before ordering |
+| `get_swap_quote` | Yes | Live quote across Solana DEX (0.40%), EVM ↔ SOL Bridge (0.40%), or 740+ No-KYC cross-chain pairs |
+| `create_nokyc_swap` | No | Create an instant non-custodial cross-chain No-KYC swap order returning a one-time deposit address |
+| `build_solana_swap_tx` | Yes | Build an unsigned base64 Solana `VersionedTransaction` (0.40% fee) ready for local signing |
+| `build_bridge_tx` | Yes | Build an unsigned fast (~30s) bidirectional EVM ↔ Solana cross-chain bridge transaction (0.40% fee) |
+| `check_swap_status` | Yes | Poll real-time confirmation & payout hash for any No-KYC cross-chain swap order |
+
+Also exposes MCP **Prompts** (`compare_wallet_fees`, `plan_nokyc_swap`) and **Resources** (`nokyc://supported-chains`, `nokyc://fee-schedule`).
 
 ---
 
-## Public Zero-Key REST API
+## Public Zero-Key REST API v2.0
 
-Base URL: `https://api.nokyccryptoswap.com`
+Base URL: `https://api.nokyccryptoswap.com` (Edge cached via Cloudflare Cache API, CORS `*`)
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/v1/health` | Service status & endpoint directory |
-| `GET` | `/v1/tokens?q=PENGU` | Search 920+ coins or any Solana Contract Address (CA) |
-| `GET` | `/v1/quote?from=sol&to=usdc&amount=1` | Auto-routed live swap quote |
+| `GET` | `/v1/health` | Service status, version (`2.0.0`), & endpoint directory |
+| `GET` | `/v1/prices` | Edge-cached (60s) USD/EUR spot prices for 30+ coins (Kraken primary) |
+| `GET` | `/v1/tokens?q=PENGU` | Search 920+ coins or any Solana Contract Address (CA) (cached 300s) |
+| `GET` | `/v1/min-amount?from=btc&to=sol` | Live minimum input amount & `requiresExtraId` flag (cached 300s) |
+| `GET` | `/v1/quote?from=sol&to=usdc&amount=1` | Auto-routed live swap quote (cached 5s) |
 | `POST` | `/v1/swap/solana` | Build unsigned base64 Solana DEX swap tx (0.40% fee) |
 | `POST` | `/v1/swap/nokyc` | Create instant No-KYC cross-chain swap order |
-| `POST` | `/v1/swap/bridge` | Build unsigned EVM ↔ Solana fast bridge tx (~30s) |
+| `POST` | `/v1/swap/bridge` | Build unsigned EVM ↔ Solana fast bridge tx (~30s, 0.40%) |
 | `GET` | `/v1/status/:orderId` | Live status & payout tx hash |
 
 ### Supported Bridge Chain IDs (`POST /v1/swap/bridge`)
@@ -76,9 +88,10 @@ Base URL: `https://api.nokyccryptoswap.com`
 | Avalanche C-Chain | `43114` | `0x0000000000000000000000000000000000000000` |
 | Solana | `7565164` | `11111111111111111111111111111111` |
 
-### Example: Live Quote (`curl`)
+### Example: Live Quote & Min-Amount Check (`curl`)
 
 ```bash
+curl "https://api.nokyccryptoswap.com/v1/min-amount?from=btc&to=sol"
 curl "https://api.nokyccryptoswap.com/v1/quote?from=btc&to=sol&amount=0.05"
 ```
 
@@ -88,11 +101,12 @@ See runnable scripts in [`examples/solana_swap.py`](examples/solana_swap.py) and
 
 ## Free Embeddable Swapper Widget
 
-Embed a clean, non-custodial swapper inside any docs page, guide, or crypto blog:
+Customize your pair, currency, dark/transparent background, and partner tag visually at **[nokyccryptoswap.com/developers#embed](https://nokyccryptoswap.com/developers#embed)**, or drop in 1 line of HTML:
 
 ```html
 <iframe
-  src="https://nokyccryptoswap.com/embed?from=btc&to=sol&amount=0.05"
+  id="nkcs-embed"
+  src="https://nokyccryptoswap.com/embed?from=btc&to=sol&amount=0.05&theme=dark"
   width="100%"
   height="760"
   style="max-width:480px;border:0;border-radius:20px;overflow:hidden;background:#07090f;"
@@ -109,7 +123,7 @@ Embed a clean, non-custodial swapper inside any docs page, guide, or crypto blog
 
 - **Zero Custody:** All Solana DEX and EVM bridge endpoints return **unsigned transactions**. Private keys never leave your local signer or hardware wallet.
 - **Transparent Fees:** 0.40% on Solana DEX & EVM-SOL Bridge (less than half of Phantom's 0.85% and MetaMask's 0.875%), included transparently in every live quote.
-- **No Account / No API Key Needed:** Rate-limited fairly at the Cloudflare edge for autonomous bots and AI agents.
+- **Edge Rate Limiting & No API Key Needed:** Protected at the Cloudflare Edge WAF (20 POST req / 10s per IP) with zero registration required.
 
 ---
 

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "NoKycCryptoSwap Public Swap & Bridge API",
-    "version": "1.1.0",
-    "description": "Zero-API-key, non-custodial crypto swap API for trading bots and AI agents. Supports 920+ cross-chain No-KYC pairs (BTC, USDT TRC20, TON, ETH, XRP, XMR -> SOL), 0.40% Solana DEX swaps (any SPL mint / Pump.fun CA), and fast bidirectional EVM <-> Solana bridges.",
+    "version": "1.2.0",
+    "description": "Zero-API-key, non-custodial crypto swap API & Remote MCP Server for trading bots and AI agents. Supports 920+ cross-chain No-KYC pairs (BTC, USDT TRC20, TON, ETH, XRP, XMR -> SOL), 0.40% Solana DEX swaps (any SPL mint / Pump.fun CA), fast bidirectional EVM <-> Solana bridges (~30s), live minimum-amount checks, and edge-cached Kraken market prices.",
     "contact": {
       "email": "partners@nokyccryptoswap.com",
       "url": "https://nokyccryptoswap.com/developers"
@@ -19,9 +19,18 @@
     "/v1/health": {
       "get": {
         "operationId": "healthCheck",
-        "summary": "Check API health and list available endpoints",
+        "summary": "Check API health, version, and available endpoints",
         "responses": {
           "200": { "description": "Service status and endpoint directory" }
+        }
+      }
+    },
+    "/v1/prices": {
+      "get": {
+        "operationId": "getMarketPrices",
+        "summary": "Get edge-cached (60s) USD/EUR spot prices and 24h changes for 30+ major crypto assets (Kraken primary)",
+        "responses": {
+          "200": { "description": "Live USD/EUR prices and FX rates with X-Edge-Cache header" }
         }
       }
     },
@@ -34,7 +43,21 @@
           { "name": "group", "in": "query", "required": false, "schema": { "type": "string", "enum": ["all", "solana", "cross"], "default": "all" } }
         ],
         "responses": {
-          "200": { "description": "Matching tokens with live metadata and prices" }
+          "200": { "description": "Matching tokens with live metadata and prices (edge-cached 300s)" }
+        }
+      }
+    },
+    "/v1/min-amount": {
+      "get": {
+        "operationId": "getMinSwapAmount",
+        "summary": "Get live minimum swap amount and memo/extraId requirement for a cross-chain No-KYC pair",
+        "parameters": [
+          { "name": "from", "in": "query", "required": true, "schema": { "type": "string" }, "example": "btc" },
+          { "name": "to", "in": "query", "required": true, "schema": { "type": "string" }, "example": "sol" }
+        ],
+        "responses": {
+          "200": { "description": "Minimum input amount, optional maxAmount, and requiresExtraId flag (edge-cached 300s)" },
+          "400": { "description": "Invalid pair or missing query parameters" }
         }
       }
     },
@@ -49,8 +72,8 @@
           { "name": "slippageBps", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 10, "maximum": 500, "default": 50 } }
         ],
         "responses": {
-          "200": { "description": "Live swap quote and auto-detected execution engine" },
-          "400": { "description": "Invalid parameters or pair unavailable" },
+          "200": { "description": "Live swap quote and auto-detected execution engine (edge-cached 5s)" },
+          "400": { "description": "Invalid parameters, below minimum amount, or pair unavailable" },
           "502": { "description": "Upstream liquidity provider temporarily unavailable" }
         }
       }
@@ -80,6 +103,7 @@
         "responses": {
           "200": { "description": "Unsigned base64 swapTransaction ready for local wallet signing" },
           "400": { "description": "Invalid input parameters" },
+          "429": { "description": "Edge rate limit exceeded (20 req / 10s per IP)" },
           "502": { "description": "Upstream Solana liquidity error" }
         }
       }
@@ -100,7 +124,7 @@
                   "to": { "type": "string", "example": "sol" },
                   "amount": { "type": "number", "exclusiveMinimum": 0, "example": 0.05 },
                   "recipientAddress": { "type": "string" },
-                  "extraId": { "type": "string", "description": "Optional memo/tag for XRP, TON, XLM, EOS" },
+                  "extraId": { "type": "string", "description": "Optional memo/tag for XRP, TON, XLM, EOS, ATOM, HBAR" },
                   "refundAddress": { "type": "string" },
                   "refundExtraId": { "type": "string" }
                 }
@@ -111,6 +135,7 @@
         "responses": {
           "200": { "description": "One-time deposit address, orderId, and statusUrl" },
           "400": { "description": "Invalid tickers, address, or below minimum amount" },
+          "429": { "description": "Edge rate limit exceeded (20 req / 10s per IP)" },
           "502": { "description": "Upstream exchange error" }
         }
       }
@@ -143,6 +168,7 @@
         "responses": {
           "200": { "description": "Unsigned bridge tx ready for local wallet signing" },
           "400": { "description": "Invalid chain ID, decimals, or wallet addresses" },
+          "429": { "description": "Edge rate limit exceeded (20 req / 10s per IP)" },
           "502": { "description": "Upstream bridge liquidity error" }
         }
       }
@@ -158,6 +184,15 @@
           "200": { "description": "Live order status and payout transaction hash" },
           "400": { "description": "Invalid orderId format" },
           "404": { "description": "Order not found" }
+        }
+      }
+    },
+    "/v1/event": {
+      "post": {
+        "operationId": "recordFunnelEvent",
+        "summary": "Cookieless anonymous funnel telemetry beacon (writes aggregate counts to Workers Analytics Engine)",
+        "responses": {
+          "204": { "description": "Event accepted" }
         }
       }
     }
