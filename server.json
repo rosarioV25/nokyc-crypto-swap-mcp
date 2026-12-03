@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.nokyccryptoswap/swap",
-  "title": "NoKycCryptoSwap — No-KYC Crypto Swap & 0.40% Solana DEX",
-  "description": "Zero-key non-custodial crypto swap MCP (2025-06-18): 920+ No-KYC coins, 0.40% Solana DEX, ~30s EVM-SOL bridge, live min-amount guard, prompts & resources.",
+  "title": "NoKycCryptoSwap — No-KYC Crypto Swap, 0.40% Solana & EVM DEX",
+  "description": "Zero-key non-custodial crypto swap MCP (2025-06-18): 920+ No-KYC coins, 0.40% Solana DEX, 0.40% same-chain EVM DEX, LI.FI + deBridge best-rate EVM-SOL bridge, live min-amount guard, prompts & resources.",
   "websiteUrl": "https://nokyccryptoswap.com/developers",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "remotes": [
     {
       "type": "streamable-http",

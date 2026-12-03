@@ -11,13 +11,14 @@ jobs:
   health:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify REST API v2.0 & MCP 2025-06-18
+      - name: Verify REST API v2.2 & MCP 2025-06-18
         run: |
           set -e
           curl -sf "https://api.nokyccryptoswap.com/v1/health" | grep -q '"status": "online"'
           curl -sf "https://api.nokyccryptoswap.com/v1/prices" | grep -q '"BTC"'
           curl -sf "https://api.nokyccryptoswap.com/v1/min-amount?from=btc&to=sol" | grep -q '"minAmount"'
           curl -sf "https://api.nokyccryptoswap.com/v1/quote?from=sol&to=usdc&amount=1" | grep -q '"estimatedAmount"'
+          curl -sf "https://api.nokyccryptoswap.com/v1/quote?from=eth_base&to=sol&amount=0.25" | grep -q '"estimatedAmount"'
           curl -sf -X POST "https://mcp.nokyccryptoswap.com/mcp" \
             -H "Content-Type: application/json" \
             -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1.0"}}}' \

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "NoKycCryptoSwap Public Swap & Bridge API",
-    "version": "1.2.0",
-    "description": "Zero-API-key, non-custodial crypto swap API & Remote MCP Server for trading bots and AI agents. Supports 920+ cross-chain No-KYC pairs (BTC, USDT TRC20, TON, ETH, XRP, XMR -> SOL), 0.40% Solana DEX swaps (any SPL mint / Pump.fun CA), fast bidirectional EVM <-> Solana bridges (~30s), live minimum-amount checks, and edge-cached Kraken market prices.",
+    "version": "2.2.0",
+    "description": "Zero-API-key, non-custodial crypto swap API & Remote MCP Server for trading bots and AI agents. Supports 920+ cross-chain No-KYC pairs (BTC, USDT TRC20, TON, ETH, XRP, XMR -> SOL), 0.40% Solana DEX swaps (any SPL mint / Pump.fun CA), 0.40% same-chain EVM DEX swaps (54% cheaper than MetaMask 0.875%), LI.FI + deBridge best-rate bidirectional EVM <-> Solana bridges (~5-30s), live minimum-amount checks, and edge-cached Kraken market prices.",
     "contact": {
       "email": "partners@nokyccryptoswap.com",
       "url": "https://nokyccryptoswap.com/developers"
@@ -29,6 +29,9 @@
       "get": {
         "operationId": "getMarketPrices",
         "summary": "Get edge-cached (60s) USD/EUR spot prices and 24h changes for 30+ major crypto assets (Kraken primary)",
+        "parameters": [
+          { "name": "symbols", "in": "query", "required": false, "schema": { "type": "string" }, "example": "btc,sol,eth" }
+        ],
         "responses": {
           "200": { "description": "Live USD/EUR prices and FX rates with X-Edge-Cache header" }
         }
@@ -37,10 +40,10 @@
     "/v1/tokens": {
       "get": {
         "operationId": "searchTokens",
-        "summary": "Search 920+ coins or any Solana Contract Address (CA)",
+        "summary": "Search 920+ coins, EVM DEX tokens, or any Solana Contract Address (CA)",
         "parameters": [
           { "name": "q", "in": "query", "required": false, "schema": { "type": "string" }, "example": "PENGU" },
-          { "name": "group", "in": "query", "required": false, "schema": { "type": "string", "enum": ["all", "solana", "cross"], "default": "all" } }
+          { "name": "group", "in": "query", "required": false, "schema": { "type": "string", "enum": ["all", "solana", "evm", "cross"], "default": "all" } }
         ],
         "responses": {
           "200": { "description": "Matching tokens with live metadata and prices (edge-cached 300s)" }
@@ -64,7 +67,7 @@
     "/v1/quote": {
       "get": {
         "operationId": "getSwapQuote",
-        "summary": "Get live quote across Solana DEX (0.40%), EVM <-> Solana Bridge (0.40%), or 740+ Cross-Chain No-KYC pairs",
+        "summary": "Get live quote across Solana DEX (0.40%), same-chain EVM DEX / LI.FI + deBridge Bridge (0.40%), or 920+ Cross-Chain No-KYC pairs",
         "parameters": [
           { "name": "from", "in": "query", "required": true, "schema": { "type": "string" }, "example": "sol" },
           { "name": "to", "in": "query", "required": true, "schema": { "type": "string" }, "example": "usdc" },
@@ -143,14 +146,14 @@
     "/v1/swap/bridge": {
       "post": {
         "operationId": "buildBridgeTx",
-        "summary": "Build unsigned bidirectional EVM <-> Solana fast bridge transaction (~30s, 0.40% fee)",
+        "summary": "Build unsigned LI.FI + deBridge same-chain EVM DEX or bidirectional EVM <-> Solana fast bridge transaction (~5-30s, 0.40% fee)",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["srcChainId", "dstChainId", "amount", "senderAddress", "recipientAddress"],
+                "required": ["srcChainId", "dstChainId", "amount", "senderAddress"],
                 "properties": {
                   "srcChainId": { "type": "integer", "enum": [1, 10, 56, 137, 8453, 42161, 43114, 7565164], "example": 8453 },
                   "dstChainId": { "type": "integer", "enum": [1, 10, 56, 137, 8453, 42161, 43114, 7565164], "example": 7565164 },
@@ -159,14 +162,15 @@
                   "srcDecimals": { "type": "integer", "minimum": 0, "maximum": 18, "example": 18 },
                   "amount": { "type": "number", "exclusiveMinimum": 0, "example": 0.25 },
                   "senderAddress": { "type": "string" },
-                  "recipientAddress": { "type": "string" }
+                  "recipientAddress": { "type": "string", "description": "Optional for same-chain EVM swaps (defaults to senderAddress)" },
+                  "provider": { "type": "string", "enum": ["auto", "lifi", "debridge"], "default": "auto" }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Unsigned bridge tx ready for local wallet signing" },
+          "200": { "description": "Unsigned bridge or same-chain EVM DEX tx ready for local wallet signing" },
           "400": { "description": "Invalid chain ID, decimals, or wallet addresses" },
           "429": { "description": "Edge rate limit exceeded (20 req / 10s per IP)" },
           "502": { "description": "Upstream bridge liquidity error" }
@@ -176,9 +180,9 @@
     "/v1/status/{orderId}": {
       "get": {
         "operationId": "checkSwapStatus",
-        "summary": "Check live status of a No-KYC cross-chain swap order",
+        "summary": "Check live status of a ChangeNOW order, deBridge/LI.FI EVM txHash, or Solana bridge transaction signature",
         "parameters": [
-          { "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }
+          { "name": "orderId", "in": "path", "required": true, "schema": { "type": "string", "maxLength": 128 } }
         ],
         "responses": {
           "200": { "description": "Live order status and payout transaction hash" },

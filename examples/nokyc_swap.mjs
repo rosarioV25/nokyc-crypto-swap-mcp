@@ -1,6 +1,6 @@
 /**
  * NoKycCryptoSwap — Zero-Key Cross-Chain No-KYC Quote & Order Example (Node 18+)
- * Docs: https://nokyccryptoswap.com/developers.html
+ * Docs: https://nokyccryptoswap.com/developers
  */
 
 const API_BASE = "https://api.nokyccryptoswap.com";

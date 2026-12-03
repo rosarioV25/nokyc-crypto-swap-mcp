@@ -1,6 +1,6 @@
 """
 NoKycCryptoSwap — Zero-Key Solana DEX Quote & Unsigned Transaction Builder (0.40% fee)
-Docs: https://nokyccryptoswap.com/developers.html
+Docs: https://nokyccryptoswap.com/developers
 """
 import json
 import urllib.request

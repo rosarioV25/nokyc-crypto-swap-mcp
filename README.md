@@ -10,7 +10,7 @@
 > **Non-custodial, zero-API-key crypto swap infrastructure for AI agents, trading bots, and Web3 developers.**
 > - **920+ Cross-Chain No-KYC Coins**: BTC, USDT (TRC20/ERC20/SOL), TON, ETH, XRP, XMR, LTC, DOGE, SUI, BNB & more.
 > - **0.40% Solana DEX Aggregation** *(53% cheaper than Phantom's 0.85% built-in swap)* — supports **any SPL token or Pump.fun Contract Address (CA)**.
-> - **~30-Second Bidirectional EVM ↔ Solana Fast Bridge** (0.40% fee) across Base, Arbitrum, Ethereum, BSC, Polygon, Optimism, Avalanche, and Solana.
+> - **0.40% Same-Chain EVM DEX & Bidirectional EVM ↔ Solana Best-Rate Bridge** *(54% cheaper than MetaMask's 0.875%)* — races **LI.FI** and **deBridge DLN** in parallel across Base, Arbitrum, Ethereum, BSC, Polygon, Optimism, Avalanche, and Solana (~5–30s).
 > - **100% Non-Custodial**: Never touches private keys — returns unsigned transactions (`VersionedTransaction` / EVM calldata) or one-time deposit addresses.
 
 ### 1-Click MCP Install
@@ -47,33 +47,33 @@ Connect any MCP-compatible AI agent (**Claude Desktop**, **Cursor**, **VS Code**
 
 | Tool | Read-Only | Description |
 | --- | --- | --- |
-| `search_tokens` | Yes | Search 920+ cross-chain coins or **any Solana SPL / Pump.fun mint CA** with live USD prices |
+| `search_tokens` | Yes | Search 920+ cross-chain coins, EVM DEX tokens (`group=evm`), or **any Solana SPL / Pump.fun mint CA** with live USD prices |
 | `get_min_amount` | Yes | Check live minimum swap amount & destination memo/tag (`extraId`) requirement before ordering |
-| `get_swap_quote` | Yes | Live quote across Solana DEX (0.40%), EVM ↔ SOL Bridge (0.40%), or 740+ No-KYC cross-chain pairs |
+| `get_swap_quote` | Yes | Live quote across Solana DEX (0.40%), same-chain EVM DEX / LI.FI + deBridge EVM ↔ SOL Bridge (0.40%), or 920+ No-KYC cross-chain pairs |
 | `create_nokyc_swap` | No | Create an instant non-custodial cross-chain No-KYC swap order returning a one-time deposit address |
 | `build_solana_swap_tx` | Yes | Build an unsigned base64 Solana `VersionedTransaction` (0.40% fee) ready for local signing |
-| `build_bridge_tx` | Yes | Build an unsigned fast (~30s) bidirectional EVM ↔ Solana cross-chain bridge transaction (0.40% fee) |
-| `check_swap_status` | Yes | Poll real-time confirmation & payout hash for any No-KYC cross-chain swap order |
+| `build_bridge_tx` | Yes | Build an unsigned LI.FI + deBridge same-chain EVM DEX or bidirectional EVM ↔ Solana bridge transaction (~5–30s, 0.40% fee, optional `provider: auto|lifi|debridge`) |
+| `check_swap_status` | Yes | Poll real-time status & payout hash for ChangeNOW orders, deBridge/LI.FI EVM tx hashes, or Solana bridge signatures |
 
 Also exposes MCP **Prompts** (`no_kyc_cross_chain_swap`, `cheapest_solana_dex_swap`, `evm_solana_fast_bridge`, `check_order_status`) and **Resources** (`nokyc://fees`, `nokyc://bridge-chains`, `nokyc://endpoints`).
 
 ---
 
-## Public Zero-Key REST API v2.0
+## Public Zero-Key REST API v2.2
 
 Base URL: `https://api.nokyccryptoswap.com` (Edge cached via Cloudflare Cache API, CORS `*`)
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/v1/health` | Service status, version (`2.0.0`), & endpoint directory |
-| `GET` | `/v1/prices` | Edge-cached (60s) USD/EUR spot prices for 30+ coins (Kraken primary) |
-| `GET` | `/v1/tokens?q=PENGU` | Search 920+ coins or any Solana Contract Address (CA) (cached 300s) |
+| `GET` | `/v1/health` | Service status, version (`2.2.0`), & endpoint directory |
+| `GET` | `/v1/prices?symbols=btc,sol` | Edge-cached (60s) USD/EUR spot prices for 30+ coins (Kraken primary) |
+| `GET` | `/v1/tokens?q=PENGU&group=all` | Search 920+ coins, EVM DEX tokens (`group=evm`), or any Solana Contract Address (CA) (cached 300s) |
 | `GET` | `/v1/min-amount?from=btc&to=sol` | Live minimum input amount & `requiresExtraId` flag (cached 300s) |
-| `GET` | `/v1/quote?from=sol&to=usdc&amount=1` | Auto-routed live swap quote (cached 5s) |
+| `GET` | `/v1/quote?from=sol&to=usdc&amount=1` | Auto-routed live swap quote (Solana DEX / LI.FI+deBridge EVM / No-KYC, cached 5s) |
 | `POST` | `/v1/swap/solana` | Build unsigned base64 Solana DEX swap tx (0.40% fee) |
 | `POST` | `/v1/swap/nokyc` | Create instant No-KYC cross-chain swap order |
-| `POST` | `/v1/swap/bridge` | Build unsigned EVM ↔ Solana fast bridge tx (~30s, 0.40%) |
-| `GET` | `/v1/status/:orderId` | Live status & payout tx hash |
+| `POST` | `/v1/swap/bridge` | Build unsigned LI.FI + deBridge same-chain EVM DEX or EVM ↔ Solana bridge tx (~5–30s, 0.40%) |
+| `GET` | `/v1/status/:orderId` | Live status & payout tx hash (ChangeNOW / deBridge / LI.FI / Solana txHash) |
 
 ### Supported Bridge Chain IDs (`POST /v1/swap/bridge`)
 
